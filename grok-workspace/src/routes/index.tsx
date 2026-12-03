@@ -24,13 +24,15 @@ const includes = [
 
 function Home() {
   return (
-    <div className="pb-24 md:pb-0">
+    <div className="pb-[calc(--spacing(24)+env(safe-area-inset-bottom))] md:pb-0">
       <header className="border-b border-line bg-paper">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
           <p className="font-display text-sm font-semibold tracking-widest text-navy">
             NWL MINDLAB
           </p>
-          <BuyLink className="hidden md:inline-flex">Quero o guia</BuyLink>
+          <div className="hidden md:block">
+            <BuyLink>Quero o guia</BuyLink>
+          </div>
         </div>
       </header>
 
@@ -136,7 +138,7 @@ function Home() {
           </div>
         </section>
 
-        <section className="bg-navy text-cream">
+        <section id="comprar" className="bg-navy text-cream">
           <div className="mx-auto flex max-w-5xl flex-col items-start gap-6 px-5 py-14 md:flex-row md:items-center md:justify-between md:py-16">
             <div>
               <h2 className="font-display text-3xl font-semibold text-balance">
@@ -158,8 +160,8 @@ function Home() {
         </div>
       </footer>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-paper p-3 md:hidden">
-        <BuyLink className="w-full">Quero o guia agora</BuyLink>
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-paper px-3 pt-3 pb-[calc(--spacing(3)+env(safe-area-inset-bottom))] md:hidden">
+        <BuyLink fullWidth>Quero o guia agora</BuyLink>
       </div>
     </div>
   );

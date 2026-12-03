@@ -1,35 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BuyLink } from "@/components/buy-link";
+import { GUIDE_PRICE } from "@/lib/checkout";
 
 export const Route = createFileRoute("/")({ component: Home });
 
-const includes = [
+const modules = [
   {
-    title: "100 desafios",
-    text: "Uma sequência progressiva, do aquecimento ao modo mais difícil.",
+    title: "Desafios dedutivos",
+    text: "Use premissas para chegar a uma conclusão e identifique falhas no raciocínio.",
   },
   {
-    title: "Gabarito comentado",
-    text: "A resposta e o passo a passo ficam no final. Tente antes de olhar.",
+    title: "Jogos cerebrais",
+    text: "Encontre padrões, organize informações e resolva enigmas.",
   },
   {
-    title: "Quatro módulos",
-    text: "Dedução, jogos cerebrais, lógica matemática e puzzles criativos.",
+    title: "Lógica matemática",
+    text: "Pratique cálculo mental, sequências e problemas de lógica com números.",
   },
   {
-    title: "Espaço para resolver",
-    text: "Cada desafio tem linhas para premissas, cálculo e a sua resposta.",
+    title: "Puzzles criativos",
+    text: "Explore novas interpretações e combine pistas em desafios mais abertos.",
   },
-] as const;
+];
 
 function Home() {
   return (
     <div className="pb-[calc(--spacing(24)+env(safe-area-inset-bottom))] md:pb-0">
       <header className="border-b border-line bg-paper">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
-          <p className="font-display text-sm font-semibold tracking-widest text-navy">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 sm:px-8">
+          <a href="/" className="font-display text-sm font-bold tracking-widest text-navy">
             NWL MINDLAB
-          </p>
+          </a>
+          <nav aria-label="Nesta página" className="flex gap-5 text-sm font-semibold text-navy">
+            <a href="#amostra" className="py-2 hover:underline">
+              Amostra
+            </a>
+            <a href="#conteudo" className="py-2 hover:underline">
+              Conteúdo
+            </a>
+          </nav>
           <div className="hidden md:block">
             <BuyLink>Quero o guia</BuyLink>
           </div>
@@ -38,130 +47,173 @@ function Home() {
 
       <main>
         <section className="bg-cream">
-          <div className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-14 md:grid-cols-2 md:py-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-12 sm:px-8 md:grid-cols-2 md:py-20">
             <div>
               <p className="font-display text-sm font-semibold tracking-widest text-orange">
-                DECODIFIQUE O IMPOSSÍVEL
+                EDIÇÃO ESPECIAL · E-BOOK EM PDF
               </p>
-              <h1 className="mt-3 font-display text-5xl font-semibold leading-none text-balance text-navy md:text-6xl">
+              <h1 className="mt-4 text-balance font-display text-5xl font-bold leading-none text-navy sm:text-6xl">
                 Mente Lógica
               </h1>
-              <p className="mt-3 font-display text-2xl font-medium text-ink">
-                O Guia Definitivo
+              <p className="mt-4 max-w-lg text-pretty font-display text-2xl font-semibold leading-tight text-navy sm:text-3xl">
+                100 desafios de lógica com gabarito comentado
               </p>
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-pretty text-muted">
-                100 desafios para treinar dedução, atenção e cálculo mental.
-                Você resolve no próprio material e confere o gabarito comentado
-                no final.
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
+                Resolva problemas de dedução, padrões e cálculo mental. Registre seu raciocínio no
+                caderno e compare com a solução passo a passo.
               </p>
-              <div className="mt-8">
-                <BuyLink>Quero o guia agora</BuyLink>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <BuyLink>Quero o guia</BuyLink>
+                <a href="#amostra" className="font-semibold text-navy underline underline-offset-4">
+                  Testar um desafio
+                </a>
               </div>
-              <p className="mt-3 text-sm text-muted">
-                PDF digital. O acesso sai depois da confirmação do pagamento.
+              <p className="mt-4 text-sm leading-relaxed text-muted">
+                <strong className="text-lg text-navy">{GUIDE_PRICE}</strong> pelo guia. A Cakto
+                exibe a taxa e o total antes do pagamento.
               </p>
             </div>
-
-            <div className="flex justify-center">
+            <div className="flex justify-center rounded-lg border border-line bg-paper p-6 sm:p-9">
               <img
                 src="/covers/vol1.jpg"
                 alt="Capa de Mente Lógica: O Guia Definitivo, edição especial com 100 desafios"
-                className="w-44 border border-line shadow-md sm:w-56 md:w-72"
+                width={1190}
+                height={1684}
+                fetchPriority="high"
+                className="h-auto w-52 shadow-xl sm:w-64 md:w-72"
               />
             </div>
           </div>
         </section>
 
-        <section className="border-t border-line bg-paper">
-          <div className="mx-auto max-w-5xl px-5 py-14 md:py-16">
-            <h2 className="font-display text-2xl font-semibold text-navy">
-              O que você leva
+        <section id="amostra" className="scroll-mt-6 border-y border-line bg-paper">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 md:py-20">
+            <h2 className="font-display text-3xl font-semibold text-navy">
+              Experimente um desafio
             </h2>
-            <ul className="mt-8 grid gap-8 sm:grid-cols-2">
-              {includes.map((item) => (
-                <li key={item.title}>
-                  <p className="font-display text-xl font-semibold text-navy">
-                    {item.title}
+            <div className="mt-7 grid gap-8 lg:grid-cols-2 lg:items-start">
+              <article className="rounded-lg border border-line bg-cream p-5 sm:p-8">
+                <p className="text-sm font-semibold text-orange">Desafio 001 · Dedução lógica</p>
+                <h3 className="mt-3 font-display text-2xl font-semibold text-navy">
+                  O que sabemos sobre Carla?
+                </h3>
+                <p className="mt-4 text-lg leading-relaxed text-ink">
+                  Todos os músicos que tocam na orquestra estudam pelo menos duas horas por dia.
+                  Carla toca na orquestra. O que podemos afirmar com certeza sobre ela?
+                </p>
+                <details className="mt-6 border-t border-line pt-3">
+                  <summary className="cursor-pointer py-2 font-semibold text-navy">
+                    Ver resposta comentada
+                  </summary>
+                  <p className="mt-2 leading-relaxed text-ink">
+                    Carla estuda pelo menos duas horas por dia. A regra vale para todos os músicos
+                    da orquestra. Como Carla faz parte desse grupo, a regra também vale para ela.
                   </p>
-                  <p className="mt-2 max-w-md leading-relaxed text-pretty text-muted">
-                    {item.text}
-                  </p>
+                </details>
+              </article>
+              <div className="grid grid-cols-2 gap-3 sm:gap-5">
+                <figure>
+                  <a href="/amostra/modulo-1.webp" aria-label="Ampliar a abertura do módulo">
+                    <img
+                      src="/amostra/modulo-1.webp"
+                      alt="Abertura do módulo Desafios Dedutivos, com os níveis dos exercícios."
+                      width={778}
+                      height={1100}
+                      loading="lazy"
+                      className="h-auto w-full rounded border border-line"
+                    />
+                  </a>
+                  <figcaption className="mt-2 text-sm text-muted">Abertura do módulo</figcaption>
+                </figure>
+                <figure>
+                  <a
+                    href="/amostra/desafios-dedutivos.webp"
+                    aria-label="Ampliar a página de exercícios"
+                  >
+                    <img
+                      src="/amostra/desafios-dedutivos.webp"
+                      alt="Página com os desafios 001 e 002 e espaços para anotar premissas e respostas."
+                      width={778}
+                      height={1100}
+                      loading="lazy"
+                      className="h-auto w-full rounded border border-line"
+                    />
+                  </a>
+                  <figcaption className="mt-2 text-sm text-muted">Página de exercícios</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="conteudo" className="scroll-mt-6 bg-cream">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 md:py-20">
+            <h2 className="font-display text-3xl font-semibold text-navy">O que vem no guia</h2>
+            <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted">
+              São 72 páginas com 100 desafios em três níveis de dificuldade, espaços para resolver e
+              as 100 soluções comentadas no final.
+            </p>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {modules.map((module) => (
+                <li key={module.title} className="rounded-lg border border-line bg-paper p-5">
+                  <h3 className="font-display text-xl font-semibold text-navy">{module.title}</h3>
+                  <p className="mt-2 leading-relaxed text-muted">{module.text}</p>
                 </li>
               ))}
             </ul>
-            <div className="mt-10">
-              <BuyLink>Garantir meu acesso</BuyLink>
-              <p className="mt-3 text-sm text-muted">
-                Um pagamento. O guia completo, em PDF.
-              </p>
-            </div>
           </div>
         </section>
 
-        <section className="border-t border-line bg-cream">
-          <div className="mx-auto max-w-5xl px-5 py-14 md:py-16">
-            <h2 className="font-display text-2xl font-semibold text-navy">
-              Três ritmos. Um hábito.
-            </h2>
-            <ul className="mt-8 grid gap-6 md:grid-cols-3">
-              <li>
-                <p className="font-display text-lg font-semibold text-navy">
-                  1 minuto
-                </p>
-                <p className="mt-2 text-pretty text-muted">
-                  Aquecimento. Regra direta, leitura atenta, resposta rápida.
-                </p>
-              </li>
-              <li>
-                <p className="font-display text-lg font-semibold text-navy">
-                  2 minutos
-                </p>
-                <p className="mt-2 text-pretty text-muted">
-                  Desafio. Cruze as premissas e organize o cálculo em duas etapas.
-                </p>
-              </li>
-              <li>
-                <p className="font-display text-lg font-semibold text-navy">
-                  3 minutos
-                </p>
-                <p className="mt-2 text-pretty text-muted">
-                  Modo ultra. Desconfie da primeira intuição e teste a hipótese.
-                </p>
-              </li>
-            </ul>
-            <div className="mt-10">
-              <BuyLink>Começar a treinar</BuyLink>
-              <p className="mt-3 text-sm text-muted">
-                Melhor pouco por dia do que tudo de uma vez. O guia cabe na rotina.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section id="comprar" className="bg-navy text-cream">
-          <div className="mx-auto flex max-w-5xl flex-col items-start gap-6 px-5 py-14 md:flex-row md:items-center md:justify-between md:py-16">
+        <section id="comprar" className="scroll-mt-6 bg-navy text-paper">
+          <div className="mx-auto grid max-w-6xl gap-9 px-5 py-14 sm:px-8 md:grid-cols-2 md:items-start md:py-20">
             <div>
-              <h2 className="font-display text-3xl font-semibold text-balance">
-                O desafio 001 está esperando.
+              <h2 className="font-display text-3xl font-semibold">
+                Mente Lógica: O Guia Definitivo
               </h2>
-              <p className="mt-2 max-w-md text-pretty text-cream/80">
-                Pegue o guia, abra o primeiro exercício e marque o seu tempo.
+              <p className="mt-3 text-paper/85">Edição de 100 desafios · PDF · Pagamento único</p>
+              <div className="mt-6">
+                <BuyLink>Quero o guia por {GUIDE_PRICE}</BuyLink>
+              </div>
+              <p className="mt-3 text-sm text-paper/85">
+                Taxa e valor total exibidos no checkout da Cakto.
               </p>
             </div>
-            <BuyLink>Quero meu PDF</BuyLink>
+            <div className="border-t border-paper/25 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+              <h3 className="font-display text-xl font-semibold">Dúvidas sobre a compra</h3>
+              <details className="mt-3 border-b border-paper/25 py-3">
+                <summary className="cursor-pointer font-semibold">
+                  Qual edição estou comprando?
+                </summary>
+                <p className="mt-2 text-paper/85">
+                  A edição especial em PDF com 100 desafios e gabarito comentado. Os volumes de 300
+                  e 500 desafios são edições separadas.
+                </p>
+              </details>
+              <details className="border-b border-paper/25 py-3">
+                <summary className="cursor-pointer font-semibold">
+                  Como consulto minha compra?
+                </summary>
+                <p className="mt-2 text-paper/85">
+                  Entre na{" "}
+                  <a className="underline underline-offset-4" href="https://aluno.cakto.com.br/">
+                    Área do Aluno da Cakto
+                  </a>{" "}
+                  com o mesmo e-mail informado no checkout.
+                </p>
+              </details>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line bg-cream">
-        <div className="mx-auto flex max-w-5xl flex-col gap-1 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 NWL MindLab. Todos os direitos reservados.</p>
-          <p>Mente Lógica: O Guia Definitivo</p>
+      <footer className="border-t border-line bg-paper">
+        <div className="mx-auto max-w-6xl px-5 py-6 text-sm text-muted sm:px-8">
+          © 2026 NWL MindLab
         </div>
       </footer>
 
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-paper px-3 pt-3 pb-[calc(--spacing(3)+env(safe-area-inset-bottom))] md:hidden">
-        <BuyLink fullWidth>Quero o guia agora</BuyLink>
+        <BuyLink fullWidth>Quero o guia por {GUIDE_PRICE}</BuyLink>
       </div>
     </div>
   );

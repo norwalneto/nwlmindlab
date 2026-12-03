@@ -19,6 +19,7 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#0c1b33" },
     ],
     links: [
+      { rel: "canonical", href: "https://nwlmindlab.nwltecnologia.site/" },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },

@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { CHECKOUT_URL } from "@/lib/checkout";
 
 type BuyLinkProps = {
-  children: string;
+  children: ReactNode;
   fullWidth?: boolean;
 };
 

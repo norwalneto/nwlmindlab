@@ -5,14 +5,16 @@ type BuyLinkProps = {
   children?: string;
 };
 
-export function BuyLink({ className = "", children = "Comprar agora" }: BuyLinkProps) {
-  const ready = CHECKOUT_URL.length > 0;
+export function BuyLink({
+  className = "",
+  children = "Comprar agora",
+}: BuyLinkProps) {
+  const url = CHECKOUT_URL.trim();
+  const ready = url.length > 0;
 
   return (
     <a
-      href={ready ? CHECKOUT_URL : "#comprar"}
-      target={ready ? "_blank" : undefined}
-      rel={ready ? "noopener noreferrer" : undefined}
+      href={ready ? url : "#comprar"}
       onClick={
         ready
           ? undefined

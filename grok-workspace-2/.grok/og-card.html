@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mente Lógica — O Guia Definitivo</title>
+    <style>
+      @font-face {
+        font-family: "Outfit";
+        font-style: normal;
+        font-weight: 500;
+        font-display: block;
+        src: url("../node_modules/@fontsource/outfit/files/outfit-latin-500-normal.woff2")
+          format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+          U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+          U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: "Outfit";
+        font-style: normal;
+        font-weight: 600;
+        font-display: block;
+        src: url("../node_modules/@fontsource/outfit/files/outfit-latin-600-normal.woff2")
+          format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+          U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+          U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #0c1b33;
+      }
+
+      .jacket {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        background: #0c1b33;
+      }
+
+      .panel {
+        position: absolute;
+        inset: 46px 56px;
+        background: #f6f1e8;
+      }
+
+      .panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url("paper-grain.png");
+        background-size: 180px 180px;
+        opacity: 0.45;
+        mix-blend-mode: multiply;
+        pointer-events: none;
+      }
+
+      .frame {
+        position: absolute;
+        inset: 16px;
+        border: 1px solid rgba(20, 32, 51, 0.22);
+        pointer-events: none;
+      }
+
+      .frame::after {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border: 1px solid rgba(20, 32, 51, 0.14);
+      }
+
+      .lockup {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #142033;
+      }
+
+      h1 {
+        font-family: "Outfit", "Liberation Sans", sans-serif;
+        font-weight: 600;
+        font-size: 108px;
+        line-height: 0.92;
+        letter-spacing: -0.035em;
+        color: #0c1b33;
+      }
+
+      .sub {
+        margin-top: 18px;
+        font-family: "Outfit", "Liberation Sans", sans-serif;
+        font-weight: 500;
+        font-size: 34px;
+        line-height: 1;
+        letter-spacing: 0.045em;
+        color: #142033;
+      }
+
+      .rule {
+        width: 72px;
+        height: 3px;
+        margin-top: 30px;
+        background: #e85d04;
+      }
+
+      .imprint {
+        margin-top: 28px;
+        padding-left: 0.46em;
+        font-family: "Outfit", "Liberation Sans", sans-serif;
+        font-weight: 600;
+        font-size: 15px;
+        line-height: 1;
+        letter-spacing: 0.46em;
+        text-transform: uppercase;
+        color: #142033;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="jacket">
+      <div class="panel">
+        <div class="frame"></div>
+        <div class="lockup">
+          <h1>Mente Lógica</h1>
+          <p class="sub">O Guia Definitivo</p>
+          <div class="rule"></div>
+          <p class="imprint">NWL MindLab</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

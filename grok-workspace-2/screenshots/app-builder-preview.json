@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Mente Lógica — O Guia Definitivo",
+      "hasCanvas": false,
+      "bodyTextLen": 1216,
+      "bodyTextHash": "8c6d2d99c67acaf0545062bcf9d33329d87452cb58613c69a56432e1efe421ff",
+      "bodyTextPrefix": "NWL MINDLAB Quero o guia DECODIFIQUE O IMPOSSÍVEL Mente Lógica O",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Mente Lógica — O Guia Definitivo",
+      "hasCanvas": false,
+      "bodyTextLen": 1235,
+      "bodyTextHash": "d4e898ad752476e2515c650a7435909d9299a34575e77996d1c52979005f7ec7",
+      "bodyTextPrefix": "NWL MINDLAB Quero o guia DECODIFIQUE O IMPOSSÍVEL Mente Lógica O",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

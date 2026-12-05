@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BuyLink } from "@/components/buy-link";
-import { GUIDE_PRICE } from "@/lib/checkout";
+import { CHECKOUT_TOTAL, GUIDE_PRICE, SERVICE_FEE } from "@/lib/checkout";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -69,8 +69,8 @@ function Home() {
                 </a>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted">
-                <strong className="text-lg text-navy">{GUIDE_PRICE}</strong> pelo guia. A Cakto
-                exibe a taxa e o total antes do pagamento.
+                Guia: {GUIDE_PRICE} · Taxa de serviço: {SERVICE_FEE}.{" "}
+                <strong className="text-lg text-navy">Total: {CHECKOUT_TOTAL}</strong>
               </p>
             </div>
             <div className="flex justify-center rounded-lg border border-line bg-paper p-6 sm:p-9">
@@ -172,10 +172,10 @@ function Home() {
               </h2>
               <p className="mt-3 text-paper/85">Edição de 100 desafios · PDF · Pagamento único</p>
               <div className="mt-6">
-                <BuyLink>Quero o guia por {GUIDE_PRICE}</BuyLink>
+                <BuyLink>Quero o guia por {CHECKOUT_TOTAL}</BuyLink>
               </div>
               <p className="mt-3 text-sm text-paper/85">
-                Taxa e valor total exibidos no checkout da Cakto.
+                Guia: {GUIDE_PRICE} + taxa de serviço: {SERVICE_FEE}. Total: {CHECKOUT_TOTAL}.
               </p>
             </div>
             <div className="border-t border-paper/25 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
@@ -213,7 +213,7 @@ function Home() {
       </footer>
 
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-paper px-3 pt-3 pb-[calc(--spacing(3)+env(safe-area-inset-bottom))] md:hidden">
-        <BuyLink fullWidth>Quero o guia por {GUIDE_PRICE}</BuyLink>
+        <BuyLink fullWidth>Quero o guia por {CHECKOUT_TOTAL}</BuyLink>
       </div>
     </div>
   );

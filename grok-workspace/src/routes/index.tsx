@@ -40,7 +40,7 @@ function Home() {
             </a>
           </nav>
           <div className="hidden md:block">
-            <BuyLink>Quero o guia</BuyLink>
+            <BuyLink position="header">Quero o guia</BuyLink>
           </div>
         </div>
       </header>
@@ -63,7 +63,7 @@ function Home() {
                 caderno e compare com a solução passo a passo.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <BuyLink>Quero o guia</BuyLink>
+                <BuyLink position="hero">Quero o guia</BuyLink>
                 <a href="#amostra" className="font-semibold text-navy underline underline-offset-4">
                   Testar um desafio
                 </a>
@@ -172,7 +172,7 @@ function Home() {
               </h2>
               <p className="mt-3 text-paper/85">Edição de 100 desafios · PDF · Pagamento único</p>
               <div className="mt-6">
-                <BuyLink>Quero o guia por {CHECKOUT_TOTAL}</BuyLink>
+                <BuyLink position="offer">Quero o guia por {CHECKOUT_TOTAL}</BuyLink>
               </div>
               <p className="mt-3 text-sm text-paper/85">
                 Guia: {GUIDE_PRICE} + taxa de serviço: {SERVICE_FEE}. Total: {CHECKOUT_TOTAL}.
@@ -213,7 +213,7 @@ function Home() {
       </footer>
 
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-paper px-3 pt-3 pb-[calc(--spacing(3)+env(safe-area-inset-bottom))] md:hidden">
-        <BuyLink fullWidth>Quero o guia por {CHECKOUT_TOTAL}</BuyLink>
+        <BuyLink fullWidth position="mobile_sticky">Quero o guia por {CHECKOUT_TOTAL}</BuyLink>
       </div>
     </div>
   );

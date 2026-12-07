@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { CHECKOUT_URL, getCheckoutUrl } from "../src/lib/checkout.ts";
+
+test("untagged visits keep the original Cakto checkout", () => {
+  assert.equal(getCheckoutUrl(""), CHECKOUT_URL);
+});
+
+test("forwards the relevant ad and Cakto tags without changing their case", () => {
+  const query = new URLSearchParams({
+    utm_source: "meta", utm_medium: "paid_social", utm_campaign: "Mente Lógica",
+    utm_content: "v03_guia", utm_term: "br", src: "campanha", sck: "criativo",
+    fbclid: "UnitTest_OpaqueClickId",
+  });
+  const checkout = new URL(getCheckoutUrl(query.toString()));
+  assert.equal(checkout.origin, "https://pay.cakto.com.br");
+  assert.deepEqual(Object.fromEntries(checkout.searchParams), Object.fromEntries(query));
+});
+
+test("does not forward unknown fields or obvious personal identifiers", () => {
+  const checkout = new URL(getCheckoutUrl(
+    "?email=teste%40example.com&redirect=https://example.com&name=teste" +
+    "&utm_source=lead%40example.com&utm_term=%2B55%2081%2012345-9999&utm_medium=%20" +
+    "&utm_content=%0Atest&fbclid=12345678900&utm_campaign=preservar"
+  ));
+  assert.deepEqual(Object.fromEntries(checkout.searchParams), { utm_campaign: "preservar" });
+});
+
+test("keeps the first campaign value and rejects oversized or invalid parameters", () => {
+  const search = "?utm_source=first&utm_source=second&fbclid=invalid%20value&sck=" + "x".repeat(241);
+  const checkout = new URL(getCheckoutUrl(search));
+  assert.deepEqual(Object.fromEntries(checkout.searchParams), { utm_source: "first" });
+});

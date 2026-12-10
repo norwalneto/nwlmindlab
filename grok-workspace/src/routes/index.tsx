@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { BuyLink } from "@/components/buy-link";
 import { CHECKOUT_TOTAL, GUIDE_PRICE, SERVICE_FEE } from "@/lib/checkout";
 
@@ -23,7 +23,15 @@ const modules = [
   },
 ];
 
+const thermometerCreatives = new Set(["i03_termometro_azul", "i04_termometro_lapis", "v02_termometro"]);
+
 function Home() {
+  const search = useLocation({ select: (location) => location.searchStr });
+  const params = new URLSearchParams(search);
+  const showThermometer =
+    params.get("utm_campaign") === "mente_logica_v1_novo" &&
+    thermometerCreatives.has(params.get("utm_content") ?? "");
+
   return (
     <div className="pb-[calc(--spacing(24)+env(safe-area-inset-bottom))] md:pb-0">
       <header className="border-b border-line bg-paper">
@@ -56,16 +64,19 @@ function Home() {
                 Mente Lógica
               </h1>
               <p className="mt-4 max-w-lg text-pretty font-display text-2xl font-semibold leading-tight text-navy sm:text-3xl">
-                100 desafios de lógica com gabarito comentado
+                {showThermometer
+                  ? "18°, 21°, 24°, 27°, 30°… qual vem depois?"
+                  : "100 desafios de lógica com gabarito comentado"}
               </p>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
-                Resolva problemas de dedução, padrões e cálculo mental. Registre seu raciocínio no
-                caderno e compare com a solução passo a passo.
+                {showThermometer
+                  ? "Este é o desafio 002. Confira o raciocínio e conheça os 100 desafios do guia, com três níveis e gabarito comentado."
+                  : "Resolva problemas de dedução, padrões e cálculo mental. Registre seu raciocínio no caderno e compare com a solução passo a passo."}
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <BuyLink position="hero">Quero o guia</BuyLink>
                 <a href="#amostra" className="font-semibold text-navy underline underline-offset-4">
-                  Testar um desafio
+                  {showThermometer ? "Conferir a questão 002" : "Testar um desafio"}
                 </a>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted">
@@ -93,21 +104,23 @@ function Home() {
             </h2>
             <div className="mt-7 grid gap-8 lg:grid-cols-2 lg:items-start">
               <article className="rounded-lg border border-line bg-cream p-5 sm:p-8">
-                <p className="text-sm font-semibold text-orange">Desafio 001 · Dedução lógica</p>
+                <p className="text-sm font-semibold text-orange">{showThermometer ? "Desafio 002 · Sequência dedutiva" : "Desafio 001 · Dedução lógica"}</p>
                 <h3 className="mt-3 font-display text-2xl font-semibold text-navy">
-                  O que sabemos sobre Carla?
+                  {showThermometer ? "Qual é a próxima temperatura?" : "O que sabemos sobre Carla?"}
                 </h3>
                 <p className="mt-4 text-lg leading-relaxed text-ink">
-                  Todos os músicos que tocam na orquestra estudam pelo menos duas horas por dia.
-                  Carla toca na orquestra. O que podemos afirmar com certeza sobre ela?
+                  {showThermometer
+                    ? "Um termômetro registrou 18°, 21°, 24°, 27° e 30°. Se o padrão continuar, qual será a próxima temperatura?"
+                    : "Todos os músicos que tocam na orquestra estudam pelo menos duas horas por dia. Carla toca na orquestra. O que podemos afirmar com certeza sobre ela?"}
                 </p>
                 <details className="mt-6 border-t border-line pt-3">
                   <summary className="cursor-pointer py-2 font-semibold text-navy">
                     Ver resposta comentada
                   </summary>
                   <p className="mt-2 leading-relaxed text-ink">
-                    Carla estuda pelo menos duas horas por dia. A regra vale para todos os músicos
-                    da orquestra. Como Carla faz parte desse grupo, a regra também vale para ela.
+                    {showThermometer
+                      ? "33°. Cada medição sobe 3° em relação à anterior: de 18° para 21°, de 21° para 24°, e assim por diante. Seguindo a mesma regra, 30° + 3° = 33°."
+                      : "Carla estuda pelo menos duas horas por dia. A regra vale para todos os músicos da orquestra. Como Carla faz parte desse grupo, a regra também vale para ela."}
                   </p>
                 </details>
               </article>

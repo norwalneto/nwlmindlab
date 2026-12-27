@@ -99,6 +99,9 @@ export default async function grokPwaMiddleware(
   if (!isDocumentPath(path)) return next();
 
   const result = await next();
+  // English root supplies its own localized share-card and PWA metadata.
+  // Retain the existing BR middleware identity for /pt-br and all other routes.
+  if (path === "/") return result;
   if (
     result instanceof Response &&
     result.body &&

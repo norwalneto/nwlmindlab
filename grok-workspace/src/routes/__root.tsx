@@ -1,9 +1,9 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Mente Lógica — O Guia Definitivo";
+const APP_NAME = "NWL MindLab";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -14,11 +14,11 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Mente Lógica: O Guia Definitivo, da NWL MindLab. 100 desafios de raciocínio lógico com gabarito comentado.",
+          "NWL MindLab logic puzzle workbooks.",
       },
       { name: "theme-color", content: "#0c1b33" },
     ],
-    scripts: [{ children: `if (location.hostname === "nwlmindlab.nwltecnologia.site" && location.pathname === "/") {
+    scripts: [{ children: `if (location.hostname === "nwlmindlab.nwltecnologia.site" && (location.pathname === "/pt-br" || location.pathname === "/pt-br/")) {
   !function(f,b,e,v,n,t,s){
     if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -31,15 +31,19 @@ export const Route = createRootRoute({
   window.fbq('trackSingle', '1159090566977884', 'ViewContent', {content_name: 'Mente Lógica'});
 }` }],
     links: [
-      { rel: "canonical", href: "https://nwlmindlab.nwltecnologia.site/" },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],
   }),
-  component: () => (
-    <html lang="pt-BR" className="antialiased" suppressHydrationWarning>
+  component: RootDocument,
+});
+
+function RootDocument() {
+  const path = useRouterState({ select: state => state.location.pathname });
+  return (
+    <html lang={path.startsWith("/pt-br") ? "pt-BR" : "en-US"} className="antialiased" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -51,5 +55,5 @@ export const Route = createRootRoute({
         <Scripts />
       </body>
     </html>
-  ),
-});
+  );
+}

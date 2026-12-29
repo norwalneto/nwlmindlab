@@ -9,7 +9,7 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "The Logic Puzzle Workbook | NWL MindLab" },
       { property: "og:title", content: "The Logic Puzzle Workbook | NWL MindLab" },
-      { property: "og:description", content: "Try a real puzzle and see the worked explanation. Download English logic workbooks." },
+      { property: "og:description", content: "1,000 logic puzzles with step-by-step solutions. Start with Volume 1 for $9.99." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://nwlmindlab.nwltecnologia.site/" },
       { property: "og:image", content: "https://nwlmindlab.nwltecnologia.site/mindlab-en/og-en.jpg" },
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
       { name: "apple-mobile-web-app-title", content: "NWL MindLab" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black" },
-      { name: "description", content: "Solve 200 to 1,000 English logic puzzles, then follow the reasoning in worked explanations. Downloadable digital workbooks in US Letter format." },
+      { name: "description", content: "1,000 logic puzzles with step-by-step solutions—not just an answer key. Instant US Letter PDFs from $9.99, with a 30-day guarantee." },
     ],
     links: [
       { rel: "canonical", href: "https://nwlmindlab.nwltecnologia.site/" },

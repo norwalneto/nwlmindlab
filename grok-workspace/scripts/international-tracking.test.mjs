@@ -22,9 +22,27 @@ test("production English root uses the explicitly authorized dataset once; never
     ["trackSingle","1159090566977884","ViewContent"]]);
   assert.ok(calls.slice(3).every(x=>x[0]==="trackSingleCustom" && x[2]==="CheckoutButtonClick"));
   assert.equal(calls[2][3].currency, "USD");
-  assert.equal(calls[2][3].value, 19.9);
+  assert.equal(calls[2][3].value, 9.99);
   assert.equal(calls[3][3].currency, "USD");
   assert.equal(typeof calls[3][3].value, "number");
+  assert.equal(calls[3][3].value, 9.99);
+  assert.equal(calls[4][3].value, 28.99);
+  assert.equal(calls[5][3].value, 36.99);
+});
+test("English config prices stay aligned with the boot source of truth",()=>{
+  const boot = readFileSync(new URL("../public/mindlab-boot.js", import.meta.url), "utf8");
+  assert.match(boot, /starter:\s*9\.99/);
+  assert.match(boot, /collection:\s*28\.99/);
+  assert.match(boot, /complete:\s*36\.99/);
+  assert.match(boot, /volume2:\s*12/);
+  assert.match(boot, /volume3:\s*15/);
+  assert.match(config, /NWL_BOOT\.EN_PRICES/);
+  const {config: loaded}=make("localhost","/");
+  assert.equal(loaded.prices.starter, 9.99);
+  assert.equal(loaded.prices.collection, 28.99);
+  assert.equal(loaded.prices.complete, 36.99);
+  assert.equal(loaded.prices.volume2, 12);
+  assert.equal(loaded.prices.volume3, 15);
 });
 test("English tracking is off on BR, development and wrong production routes",()=>{
   for (const [h,p] of [["nwlmindlab.nwltecnologia.site","/pt-br"],["localhost","/"],["nwlmindlab.nwltecnologia.site","/en/"]]){

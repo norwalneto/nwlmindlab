@@ -56,7 +56,7 @@
       analytics('trackSingle',pixelId,'PageView');
       analytics('trackSingle',pixelId,'ViewContent',{
         content_name:'The Logic Puzzle Workbook',
-        value: Number(prices.starter) || 19.9,
+        value: Number(prices.starter) || 9.99,
         currency: 'USD',
       });
     } catch { /* Checkout and site remain usable if analytics is unavailable. */ }

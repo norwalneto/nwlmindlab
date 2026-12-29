@@ -34,6 +34,7 @@ document.querySelectorAll('[data-offer]').forEach(el => {
   const actualLink = [...document.querySelectorAll('a[data-offer]')].find(a => a.dataset.offer === offer);
   if (actualLink) actualLink.addEventListener('click', () => {
     const position = actualLink.closest('.individual-offers') ? 'individual_offer' : 'offer';
+
     window.NWL_TRACKING.trackCheckoutButton(offer,position);
   });
   document.querySelectorAll('[data-availability]').forEach(note => {
@@ -69,6 +70,23 @@ document.querySelectorAll('[data-preview]').forEach(button => button.addEventLis
 }));
 document.getElementById('close-dialog')?.addEventListener('click',()=>dialog.close());
 dialog?.addEventListener('click',ev=>{if(ev.target === dialog)dialog.close();});
+const mobileBar = document.querySelector('.mobile-bar');
+const hero = document.getElementById('top');
+if (mobileBar && hero && 'IntersectionObserver' in window) {
+  const syncMobileBar = (heroVisible) => {
+    const show = !heroVisible && window.matchMedia('(max-width:760px)').matches;
+    mobileBar.hidden = !show;
+    mobileBar.classList.toggle('is-visible', show);
+  };
+  const observer = new IntersectionObserver((entries) => {
+    syncMobileBar(Boolean(entries[0]?.isIntersecting));
+  }, { threshold: 0 });
+  observer.observe(hero);
+  window.addEventListener('resize', () => {
+    const rect = hero.getBoundingClientRect();
+    syncMobileBar(rect.bottom > 0 && rect.top < window.innerHeight);
+  });
+}
 const endpoint=config.optinEndpoint;
 if (endpoint && /^https:\/\//.test(endpoint)) {
   const optin=document.getElementById('optin'); optin.hidden=false;

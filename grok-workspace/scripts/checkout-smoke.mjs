@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
-import { CHECKOUT_URL, GUIDE_PRICE } from "../src/lib/checkout.ts";
+import { CHECKOUT_TOTAL, CHECKOUT_URL, GUIDE_PRICE } from "../src/lib/checkout.ts";
 
 const productionOrigin = "https://nwlmindlab.nwltecnologia.site";
 const requested = process.argv[2] ?? productionOrigin;
@@ -15,6 +15,10 @@ async function fetchHtml(pageUrl) {
   return { response, html: await response.text() };
 }
 
+function checkoutHrefs(html) {
+  return [...html.matchAll(/href="(https:\/\/pay\.cakto\.com\.br\/[^"]+)"/g)].map(([, href]) => href);
+}
+
 async function verifyPortuguesePage() {
   const { response, html } = await fetchHtml(portugueseUrl);
 
@@ -22,19 +26,19 @@ async function verifyPortuguesePage() {
     html.includes(`href="${productionOrigin}/pt-br"`) || html.includes(`href="${origin}/pt-br"`) || html.includes('href="/pt-br"'),
     "A página em português deve apontar o endereço principal para /pt-br",
   );
-  assert.ok(html.includes(GUIDE_PRICE), "O preço da oferta deve aparecer na página");
+  assert.ok(html.includes(CHECKOUT_TOTAL), "O preço final da oferta deve aparecer na página");
+  assert.ok(html.includes(GUIDE_PRICE), "A microcopy da taxa deve citar o valor do guia");
+  assert.ok(html.includes("Garantia incondicional de 7 dias"), "A página deve mostrar a garantia de 7 dias");
   assert.ok(html.includes("Ver resposta comentada"), "A página deve incluir o desafio de amostra");
   assert.ok(html.includes("/covers/vol1.webp"), "A capa principal deve usar a imagem WebP otimizada");
   assert.ok(html.includes("/mindlab-boot.js"), "O boot de tracking deve carregar no HTML inicial");
   assert.ok(html.includes("og:description"), "A página em português deve expor og:description");
 
-  const destinations = [...html.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>Quero o guia/g)].map(
-    ([, href]) => href,
-  );
+  const destinations = checkoutHrefs(html);
   assert.ok(destinations.length >= 3, "A página deve oferecer compra em diferentes pontos");
   for (const destination of destinations) {
     assert.equal(
-      destination,
+      destination.split("?")[0],
       CHECKOUT_URL,
       "Cada botão de compra deve apontar para a oferta ativa",
     );
@@ -51,6 +55,14 @@ async function verifyPortuguesePage() {
   assert.ok(
     tagged.html.includes(`/pt-br?utm_source=meta`) || tagged.html.includes("/pt-br?utm_source=meta&amp;"),
     "O logo /pt-br deve manter a query string da campanha",
+  );
+
+  const thermometer = await fetchHtml(
+    `${portugueseUrl}?utm_campaign=mente_logica_v1_novo&utm_content=i03_termometro_azul`,
+  );
+  assert.ok(
+    thermometer.html.includes("18°, 21°, 24°, 27°, 30°"),
+    "A variante termômetro deve continuar ativa com utm_campaign=mente_logica_v1_novo",
   );
 
   for (const name of ["modulo-1.webp", "desafios-dedutivos.webp"]) {
@@ -70,13 +82,19 @@ async function verifyPortuguesePage() {
 
 async function verifyEnglishPage() {
   const { html } = await fetchHtml(englishUrl);
-  assert.ok(html.includes("The Logic Puzzle Workbook"), "A página em inglês deve identificar a oferta");
-  assert.ok(html.includes("$19.90"), "O preço inicial em USD deve aparecer na página");
+  assert.ok(html.includes("$9.99"), "O preço inicial em USD deve aparecer na página");
+  assert.ok(html.includes("$28.99"), "O preço da coleção deve aparecer na página");
+  assert.ok(html.includes("$36.99"), "O preço do Complete Kit deve aparecer na página");
+  assert.ok(html.includes("From $9.99"), "O hero e a barra mobile devem ancorar em From $9.99");
+  assert.ok(html.includes("includes $0.99 Cakto platform fee"), "A microcopy da taxa Cakto deve aparecer");
+  assert.ok(html.includes("30-Day No-Questions-Asked Guarantee"), "A garantia de 30 dias deve aparecer");
   assert.ok(html.includes("/mindlab-boot.js"), "O Pixel e a preservação de UTM devem iniciar no HTML inicial");
   assert.ok(
     html.includes("https://pay.cakto.com.br/mjz5czx_1562856"),
     "A página em inglês deve oferecer o checkout do Volume 1",
   );
+  assert.ok(html.includes('data-offer="volume2"'), "Os checkouts avulsos devem permanecer no details");
+  assert.doesNotMatch(html, /\$19\.90|\$52\.35|\$60\.75/, "Os preços antigos em USD não devem permanecer");
 
   const tagged = await fetchHtml(
     `${englishUrl}?utm_source=meta&utm_campaign=${metaCampaignId}&fbclid=IwAR_smoke`,
@@ -90,13 +108,21 @@ async function verifyEnglishPage() {
     tagged.html.includes("/pt-br?utm_source=meta"),
     "O link de idioma deve manter a query string",
   );
+
+  const completeHero = await fetchHtml(`${englishUrl}?utm_content=s03_complete_kit`);
+  assert.ok(
+    completeHero.html.includes("Get the Complete Logic Puzzle Kit"),
+    "A variante Complete Kit deve alterar o hero em inglês",
+  );
 }
 
 async function verifyUpsellPages() {
-  for (const path of ["/mindlab-en/upsell-2.html", "/mindlab-en/upsell-3.html"]) {
-    const { html } = await fetchHtml(new URL(path, origin).href);
-    assert.ok(html.includes("/mindlab-boot.js"), `${path} deve carregar o Meta Pixel`);
-  }
+  const upsell2 = await fetchHtml(new URL("/mindlab-en/upsell-2.html", origin).href);
+  const upsell3 = await fetchHtml(new URL("/mindlab-en/upsell-3.html", origin).href);
+  assert.ok(upsell2.html.includes("/mindlab-boot.js"), "/mindlab-en/upsell-2.html deve carregar o Meta Pixel");
+  assert.ok(upsell3.html.includes("/mindlab-boot.js"), "/mindlab-en/upsell-3.html deve carregar o Meta Pixel");
+  assert.ok(upsell2.html.includes("$12.00"), "O upsell do Volume 2 deve mostrar $12.00");
+  assert.ok(upsell3.html.includes("$15.00"), "O upsell do Volume 3 deve mostrar $15.00");
 }
 
 async function verifyAll() {

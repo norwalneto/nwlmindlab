@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CHECKOUT_URL, getCheckoutUrl } from "../src/lib/checkout.ts";
+import { CHECKOUT_URL, getCheckoutUrl, getClientCheckoutUrl } from "../src/lib/checkout.ts";
+import {
+  persistAttribution,
+  readStoredAttribution,
+  resolveClientAttribution,
+} from "../src/lib/attribution.ts";
 
 test("untagged visits keep the original Cakto checkout", () => {
   assert.equal(getCheckoutUrl(""), CHECKOUT_URL);
@@ -49,4 +54,53 @@ test("keeps the first campaign value and rejects oversized or invalid parameters
   const search = "?utm_source=first&utm_source=second&fbclid=invalid%20value&sck=" + "x".repeat(241);
   const checkout = new URL(getCheckoutUrl(search));
   assert.deepEqual(Object.fromEntries(checkout.searchParams), { utm_source: "first" });
+});
+
+test("blocked sessionStorage access cannot crash attribution helpers", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    get() {
+      throw new DOMException("The operation is insecure.", "SecurityError");
+    },
+  });
+  try {
+    assert.deepEqual(readStoredAttribution(), {});
+    persistAttribution({ utm_source: "meta" });
+    assert.deepEqual(resolveClientAttribution("?utm_source=meta&utm_campaign=120212345678901234"), {
+      utm_source: "meta",
+      utm_campaign: "120212345678901234",
+    });
+    const checkout = new URL(getClientCheckoutUrl("?utm_campaign=120212345678901234"));
+    assert.equal(checkout.searchParams.get("utm_campaign"), "120212345678901234");
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, "sessionStorage", descriptor);
+    else delete globalThis.sessionStorage;
+  }
+});
+
+test("a new campaign URL replaces stale stored attribution instead of mixing fields", () => {
+  const memory = new Map();
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) => memory.get(key) ?? null,
+      setItem: (key, value) => memory.set(key, String(value)),
+    },
+  });
+  try {
+    persistAttribution({
+      utm_source: "old",
+      utm_campaign: "120211111111111111",
+      utm_content: "stale_creative",
+      fbclid: "IwAR_stale",
+    });
+    const resolved = resolveClientAttribution("?utm_source=meta&utm_campaign=120200000000000001");
+    assert.deepEqual(resolved, { utm_source: "meta", utm_campaign: "120200000000000001" });
+    assert.deepEqual(readStoredAttribution(), resolved);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, "sessionStorage", descriptor);
+    else delete globalThis.sessionStorage;
+  }
 });

@@ -5,12 +5,13 @@
   const HOSTNAME = "nwlmindlab.nwltecnologia.site";
   const STORAGE_KEY = "nwl_mindlab_attribution";
   const KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "sck"];
+  // Single EN price source of truth. config.js copies these values after boot.
   const EN_PRICES = {
-    starter: 19.9,
-    collection: 52.35,
-    complete: 60.75,
-    volume2: 24.99,
-    volume3: 29.9,
+    starter: 9.99,
+    collection: 28.99,
+    complete: 36.99,
+    volume2: 12,
+    volume3: 15,
     toolkit: 5,
     sprint: 7,
   };
@@ -76,9 +77,13 @@
   }
 
   function resolveAttribution(search) {
-    const merged = Object.assign({}, readStored(), readSearch(search || ""));
-    persist(merged);
-    return merged;
+    const incoming = readSearch(search || "");
+    // A new campaign in the URL replaces the previous visit instead of mixing stale fields.
+    if (Object.keys(incoming).length > 0) {
+      persist(incoming);
+      return incoming;
+    }
+    return readStored();
   }
 
   function attributionSearch(attribution) {

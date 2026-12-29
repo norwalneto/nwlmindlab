@@ -23,3 +23,10 @@ test("English SSR markup preserves Meta IDs, fbclid and the Portuguese language 
   assert.match(html, /class="language-link" href="\/pt-br\?utm_source=meta&amp;utm_campaign=120212345678901234&amp;fbclid=IwAR_test"/);
   assert.doesNotMatch(html, /utm_campaign=12345678900/);
 });
+
+test("English SSR markup applies Complete Kit and collection hero variants", () => {
+  const complete = withEnglishAttribution(markup, "?utm_content=s03_complete_kit");
+  assert.match(complete, /Get the Complete Logic Puzzle Kit: 1,000 puzzles \+ 2 bonus tools\./);
+  const collection = withEnglishAttribution(markup, "?utm_content=v04_worked_example");
+  assert.match(collection, /Liked the challenge\? Unlock 1,000 logic puzzles with worked solutions\./);
+});

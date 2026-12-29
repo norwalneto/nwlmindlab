@@ -55,7 +55,7 @@ test("production English and Portuguese landings init the pixel once with value 
     ["trackSingle", "1159090566977884", "ViewContent"],
   ]);
   assert.equal(english.calls[2][3].currency, "USD");
-  assert.equal(english.calls[2][3].value, 19.9);
+  assert.equal(english.calls[2][3].value, 9.99);
 
   const portuguese = make({ hostname: "nwlmindlab.nwltecnologia.site", pathname: "/pt-br" });
   assert.equal(portuguese.calls[2][3].currency, "BRL");
@@ -63,11 +63,12 @@ test("production English and Portuguese landings init the pixel once with value 
 });
 
 test("upsell pages receive the same production pixel", () => {
-  for (const pathname of ["/mindlab-en/upsell-2.html", "/mindlab-en/upsell-3.html"]) {
-    const page = make({ hostname: "nwlmindlab.nwltecnologia.site", pathname });
-    assert.equal(page.calls[0][1], "1159090566977884");
-    assert.equal(page.calls[2][3].currency, "USD");
-  }
+  const volume2 = make({ hostname: "nwlmindlab.nwltecnologia.site", pathname: "/mindlab-en/upsell-2.html" });
+  const volume3 = make({ hostname: "nwlmindlab.nwltecnologia.site", pathname: "/mindlab-en/upsell-3.html" });
+  assert.equal(volume2.calls[0][1], "1159090566977884");
+  assert.equal(volume2.calls[2][3].currency, "USD");
+  assert.equal(volume2.calls[2][3].value, 12);
+  assert.equal(volume3.calls[2][3].value, 15);
 });
 
 test("pixel stays off outside the production hostname", () => {
@@ -99,4 +100,24 @@ test("restores attribution from sessionStorage when the next URL has no query", 
   const checkout = new URL(page.window.NWL_BOOT.checkoutUrl("https://pay.cakto.com.br/3945rnx_1407563"));
   assert.equal(checkout.searchParams.get("utm_campaign"), "120212345678901234");
   assert.equal(checkout.searchParams.get("fbclid"), "IwAR_saved");
+});
+
+test("replaces stored attribution when a new campaign arrives in the URL", () => {
+  const page = make({
+    hostname: "localhost",
+    pathname: "/",
+    search: "?utm_source=meta&utm_campaign=120200000000000001",
+    stored: {
+      utm_source: "old",
+      utm_campaign: "120211111111111111",
+      utm_content: "stale_creative",
+      fbclid: "IwAR_stale",
+    },
+  });
+  const stored = JSON.parse(page.storage.get("nwl_mindlab_attribution"));
+  assert.deepEqual(stored, { utm_source: "meta", utm_campaign: "120200000000000001" });
+  const checkout = new URL(page.window.NWL_BOOT.checkoutUrl("https://pay.cakto.com.br/mjz5czx_1562856"));
+  assert.equal(checkout.searchParams.get("utm_campaign"), "120200000000000001");
+  assert.equal(checkout.searchParams.get("utm_content"), null);
+  assert.equal(checkout.searchParams.get("fbclid"), null);
 });

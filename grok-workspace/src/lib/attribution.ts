@@ -64,6 +64,11 @@ export function mergeAttribution(
   return { ...fallback, ...primary };
 }
 
+/** True when the current URL carries a fresh campaign or click id. */
+export function hasIncomingAttribution(attribution: Record<string, string>): boolean {
+  return Object.keys(attribution).length > 0;
+}
+
 export function attributionSearch(attribution: Record<string, string>): string {
   const params = new URLSearchParams();
   for (const key of ATTRIBUTION_KEYS) {
@@ -84,8 +89,9 @@ export function appendAttribution(base: string, search: string): string {
 }
 
 export function readStoredAttribution(): Record<string, string> {
-  if (typeof sessionStorage === "undefined") return {};
   try {
+    // Accessing sessionStorage itself can throw SecurityError in restricted in-app browsers.
+    if (typeof sessionStorage === "undefined") return {};
     const parsed = JSON.parse(sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY) ?? "{}") as unknown;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
     const stored: Record<string, string> = {};
@@ -107,8 +113,9 @@ export function readStoredAttribution(): Record<string, string> {
 }
 
 export function persistAttribution(attribution: Record<string, string>): void {
-  if (typeof sessionStorage === "undefined") return;
   try {
+    // Accessing sessionStorage itself can throw SecurityError in restricted in-app browsers.
+    if (typeof sessionStorage === "undefined") return;
     sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(attribution));
   } catch {
     // Private mode or blocked storage must never interrupt checkout.
@@ -116,7 +123,11 @@ export function persistAttribution(attribution: Record<string, string>): void {
 }
 
 export function resolveClientAttribution(search: string): Record<string, string> {
-  const merged = mergeAttribution(readAttributionParams(search), readStoredAttribution());
-  persistAttribution(merged);
-  return merged;
+  const incoming = readAttributionParams(search);
+  // A new campaign in the URL replaces the previous visit instead of mixing stale fields.
+  if (hasIncomingAttribution(incoming)) {
+    persistAttribution(incoming);
+    return incoming;
+  }
+  return readStoredAttribution();
 }

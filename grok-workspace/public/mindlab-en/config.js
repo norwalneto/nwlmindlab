@@ -15,6 +15,10 @@ window.NWL_CONFIG = {
     starter: true, collection: true, complete: true,
     volume2: true, volume3: true, toolkit: true, sprint: true
   },
+  prices: {
+    starter: 19.9, collection: 52.35, complete: 60.75,
+    volume2: 24.99, volume3: 29.9, toolkit: 5, sprint: 7
+  },
   tracking: { enabled: true, pixelId: '1159090566977884', hostname: 'nwlmindlab.nwltecnologia.site', pathname: '/' },
   optinEndpoint: ''
 };

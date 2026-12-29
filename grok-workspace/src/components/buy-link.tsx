@@ -1,6 +1,12 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
-import { getCheckoutUrl } from "@/lib/checkout";
+import {
+  GUIDE_CONTENT_NAME,
+  GUIDE_CURRENCY,
+  GUIDE_PRICE_VALUE,
+  getCheckoutUrl,
+  getClientCheckoutUrl,
+} from "@/lib/checkout";
 
 type BuyLinkProps = {
   children: ReactNode;
@@ -10,13 +16,22 @@ type BuyLinkProps = {
 
 export function BuyLink({ children, fullWidth = false, position }: BuyLinkProps) {
   const search = useLocation({ select: (location) => location.searchStr });
+  const [href, setHref] = useState(() => getCheckoutUrl(search));
 
-  function trackCheckoutButton() {
+  useEffect(() => {
+    setHref(getClientCheckoutUrl(search));
+  }, [search]);
+
+  function trackCheckoutButton(event: MouseEvent<HTMLAnchorElement>) {
     try {
-      // The checkout itself owns InitiateCheckout and Purchase.
+      event.currentTarget.href = getClientCheckoutUrl(window.location.search);
+      // Cakto fires InitiateCheckout on checkout visit; keep a custom click event here.
       const { fbq } = window as Window & { fbq?: (...args: unknown[]) => void };
       fbq?.("trackSingleCustom", "1159090566977884", "CheckoutButtonClick", {
         button_position: position,
+        content_name: GUIDE_CONTENT_NAME,
+        value: GUIDE_PRICE_VALUE,
+        currency: GUIDE_CURRENCY,
       });
     } catch {
       // Analytics must never stop a customer from opening the checkout.
@@ -25,7 +40,7 @@ export function BuyLink({ children, fullWidth = false, position }: BuyLinkProps)
 
   return (
     <a
-      href={getCheckoutUrl(search)}
+      href={href}
       onClick={trackCheckoutButton}
       className={`inline-flex h-12 items-center justify-center bg-orange px-6 font-display text-base font-semibold tracking-wide text-paper transition-colors duration-200 hover:bg-orange-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange ${fullWidth ? "w-full" : ""}`}
     >

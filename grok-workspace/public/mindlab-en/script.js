@@ -2,8 +2,14 @@
 const config = window.NWL_CONFIG || {};
 window.NWL_TRACKING.initialize();
 const langLink = document.querySelector(".language-link");
-const tagSource = window.NWL_TRACKING.checkoutUrl(config.checkout?.starter,window.location.search);
-if(langLink && tagSource) langLink.href = "/pt-br" + new URL(tagSource).search;
+const attributionSearch = window.NWL_BOOT?.attributionSearch
+  ? window.NWL_BOOT.attributionSearch(window.NWL_BOOT.resolveAttribution(window.location.search))
+  : (() => {
+      const tagSource = window.NWL_TRACKING.checkoutUrl(config.checkout?.starter, window.location.search);
+      return tagSource ? new URL(tagSource).search : "";
+    })();
+if (langLink) langLink.href = "/pt-br" + attributionSearch;
+window.NWL_BOOT?.applyLinks?.();
 document.querySelectorAll('[data-offer]').forEach(el => {
   const offer = el.dataset.offer;
   const url = config.checkout?.[offer];

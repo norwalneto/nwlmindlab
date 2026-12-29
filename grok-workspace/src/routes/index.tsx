@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { useEffect, useMemo } from "react";
 import markup from "@/components/english-markup.html?raw";
+import { withEnglishAttribution } from "@/lib/english-markup";
 
 export const Route = createFileRoute("/")({
   component: EnglishLanding,
@@ -29,10 +30,17 @@ export const Route = createFileRoute("/")({
 });
 
 function EnglishLanding() {
+  const search = useLocation({ select: (location) => location.searchStr });
+  const html = useMemo(() => withEnglishAttribution(markup, search), [search]);
+
   useEffect(() => {
     // Full document navigation between locales. Run one copy of the isolated
     // landing scripts after hydration, not before React has attached.
-    const w = window as Window & { __nwlEnglishLandingLoaded?: boolean };
+    const w = window as Window & {
+      __nwlEnglishLandingLoaded?: boolean;
+      NWL_BOOT?: { applyLinks?: () => void };
+    };
+    w.NWL_BOOT?.applyLinks?.();
     if (w.__nwlEnglishLandingLoaded) return;
     w.__nwlEnglishLandingLoaded = true;
     const load = (name: string) => new Promise<void>((resolve, reject) => {
@@ -46,5 +54,5 @@ function EnglishLanding() {
       // Native checkout URLs remain available even if local enhancement fails.
     });
   }, []);
-  return <div dangerouslySetInnerHTML={{ __html: markup }} />;
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }

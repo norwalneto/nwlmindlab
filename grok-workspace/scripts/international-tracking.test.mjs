@@ -21,6 +21,10 @@ test("production English root uses the explicitly authorized dataset once; never
     ["trackSingle","1159090566977884","PageView"],
     ["trackSingle","1159090566977884","ViewContent"]]);
   assert.ok(calls.slice(3).every(x=>x[0]==="trackSingleCustom" && x[2]==="CheckoutButtonClick"));
+  assert.equal(calls[2][3].currency, "USD");
+  assert.equal(calls[2][3].value, 19.9);
+  assert.equal(calls[3][3].currency, "USD");
+  assert.equal(typeof calls[3][3].value, "number");
 });
 test("English tracking is off on BR, development and wrong production routes",()=>{
   for (const [h,p] of [["nwlmindlab.nwltecnologia.site","/pt-br"],["localhost","/"],["nwlmindlab.nwltecnologia.site","/en/"]]){
@@ -30,9 +34,9 @@ test("English tracking is off on BR, development and wrong production routes",()
 test("all seven offers get safe campaign tags without private fields",()=>{
   const {t,config}=make("localhost","/");
   for (const href of Object.values(config.checkout)){
-    const url=new URL(t.checkoutUrl(href,"?utm_source=first&utm_source=second&utm_campaign=Logic&fbclid=Test_opaque&email=bad%40example.test&redirect=https%3A%2F%2Fevil.test&utm_term=12345678900"));
+    const url=new URL(t.checkoutUrl(href,"?utm_source=first&utm_source=second&utm_campaign=120212345678901234&fbclid=Test_opaque&email=bad%40example.test&redirect=https%3A%2F%2Fevil.test&utm_term=12345678900"));
     assert.equal(url.origin,"https://pay.cakto.com.br");
-    assert.deepEqual(Object.fromEntries(url.searchParams),{utm_source:"first",utm_campaign:"Logic",fbclid:"Test_opaque"});
+    assert.deepEqual(Object.fromEntries(url.searchParams),{utm_source:"first",utm_campaign:"120212345678901234",fbclid:"Test_opaque"});
   }
   assert.equal(t.checkoutUrl("https://pay.cakto.com.br.evil.test/foo",""),null);
 });

@@ -1,6 +1,7 @@
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { BuyLink } from "@/components/buy-link";
-import { CHECKOUT_TOTAL, GUIDE_PRICE, SERVICE_FEE, getCheckoutUrl } from "@/lib/checkout";
+import { attributionSearch, readAttributionParams } from "@/lib/attribution";
+import { CHECKOUT_TOTAL, GUIDE_PRICE, SERVICE_FEE } from "@/lib/checkout";
 
 export const Route = createFileRoute("/pt-br")({ component: Home, head: () => ({ meta: [{ title: "Mente Lógica — O Guia Definitivo" }, { name: "description", content: "100 desafios de raciocínio lógico com gabarito comentado." }], links: [{ rel: "canonical", href: "https://nwlmindlab.nwltecnologia.site/pt-br" }, { rel: "alternate", hrefLang: "en-US", href: "https://nwlmindlab.nwltecnologia.site/" }, { rel: "alternate", hrefLang: "pt-BR", href: "https://nwlmindlab.nwltecnologia.site/pt-br" }] }) });
 
@@ -28,7 +29,9 @@ const thermometerCreatives = new Set(["i03_termometro_azul", "i04_termometro_lap
 function Home() {
   const search = useLocation({ select: (location) => location.searchStr });
   const params = new URLSearchParams(search);
-  const englishHref = "/" + new URL(getCheckoutUrl(search)).search;
+  const localeQuery = attributionSearch(readAttributionParams(search));
+  const englishHref = "/" + localeQuery;
+  const portugueseHref = "/pt-br" + localeQuery;
   const showThermometer =
     params.get("utm_campaign") === "mente_logica_v1_novo" &&
     thermometerCreatives.has(params.get("utm_content") ?? "");
@@ -37,7 +40,7 @@ function Home() {
     <div className="pb-[calc(--spacing(24)+env(safe-area-inset-bottom))] md:pb-0">
       <header className="border-b border-line bg-paper">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 sm:px-8">
-          <a href="/pt-br" className="font-display text-sm font-bold tracking-widest text-navy">
+          <a href={portugueseHref} className="font-display text-sm font-bold tracking-widest text-navy">
             NWL MINDLAB
           </a>
           <a href={englishHref} lang="en" className="text-sm font-semibold underline md:hidden">English</a>
@@ -89,7 +92,7 @@ function Home() {
             </div>
             <div className="flex justify-center rounded-lg border border-line bg-paper p-6 sm:p-9">
               <img
-                src="/covers/vol1.jpg"
+                src="/covers/vol1.webp"
                 alt="Capa de Mente Lógica: O Guia Definitivo, edição especial com 100 desafios"
                 width={1190}
                 height={1684}

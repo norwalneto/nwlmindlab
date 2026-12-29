@@ -17,6 +17,18 @@ test("forwards the relevant ad and Cakto tags without changing their case", () =
   assert.deepEqual(Object.fromEntries(checkout.searchParams), Object.fromEntries(query));
 });
 
+test("preserves legitimate Meta numeric campaign IDs in UTM parameters", () => {
+  const checkout = new URL(getCheckoutUrl(
+    "?utm_source=meta&utm_campaign=120212345678901234&utm_content=120298765432109876&utm_term=120211112222333344"
+  ));
+  assert.deepEqual(Object.fromEntries(checkout.searchParams), {
+    utm_source: "meta",
+    utm_campaign: "120212345678901234",
+    utm_content: "120298765432109876",
+    utm_term: "120211112222333344",
+  });
+});
+
 test("does not forward unknown fields or obvious personal identifiers", () => {
   const checkout = new URL(getCheckoutUrl(
     "?email=teste%40example.com&redirect=https://example.com&name=teste" +
@@ -24,6 +36,13 @@ test("does not forward unknown fields or obvious personal identifiers", () => {
     "&utm_content=%0Atest&fbclid=12345678900&utm_campaign=preservar"
   ));
   assert.deepEqual(Object.fromEntries(checkout.searchParams), { utm_campaign: "preservar" });
+});
+
+test("still drops bare phone-length numbers accidentally placed in a campaign field", () => {
+  const checkout = new URL(getCheckoutUrl("?utm_term=12345678900&utm_campaign=120212345678901234"));
+  assert.deepEqual(Object.fromEntries(checkout.searchParams), {
+    utm_campaign: "120212345678901234",
+  });
 });
 
 test("keeps the first campaign value and rejects oversized or invalid parameters", () => {

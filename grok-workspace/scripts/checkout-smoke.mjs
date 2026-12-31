@@ -8,6 +8,8 @@ const origin = new URL(requested, productionOrigin).origin;
 const englishUrl = new URL("/", origin).href;
 const portugueseUrl = new URL("/pt-br", origin).href;
 const metaCampaignId = "120212345678901234";
+const tiktokCampaignId = "1789123456789012345";
+const tiktokPixelCode = "DCR7LBBC77U9NOF4NUNG";
 
 async function fetchHtml(pageUrl) {
   const response = await fetch(pageUrl, { signal: AbortSignal.timeout(10000) });
@@ -32,6 +34,9 @@ async function verifyPortuguesePage() {
   assert.ok(html.includes("Ver resposta comentada"), "A página deve incluir o desafio de amostra");
   assert.ok(html.includes("/covers/vol1.webp"), "A capa principal deve usar a imagem WebP otimizada");
   assert.ok(html.includes("/mindlab-boot.js"), "O boot de tracking deve carregar no HTML inicial");
+  const boot = await fetchHtml(new URL("/mindlab-boot.js", origin).href);
+  assert.ok(boot.html.includes(tiktokPixelCode), "O boot deve inicializar o TikTok Pixel NWLMindLab");
+  assert.ok(boot.html.includes("ttq.load"), "O boot deve chamar ttq.load no Pixel do TikTok");
   assert.ok(html.includes("og:description"), "A página em português deve expor og:description");
 
   const destinations = checkoutHrefs(html);
@@ -55,6 +60,19 @@ async function verifyPortuguesePage() {
   assert.ok(
     tagged.html.includes(`/pt-br?utm_source=meta`) || tagged.html.includes("/pt-br?utm_source=meta&amp;"),
     "O logo /pt-br deve manter a query string da campanha",
+  );
+
+  const tiktokTagged = await fetchHtml(
+    `${portugueseUrl}?utm_source=tiktok&utm_campaign=${tiktokCampaignId}&ttclid=TikTok_smoke`,
+  );
+  assert.ok(
+    tiktokTagged.html.includes(`utm_campaign=${tiktokCampaignId}`),
+    "IDs numéricos do TikTok devem chegar aos links de checkout no HTML inicial",
+  );
+  assert.ok(tiktokTagged.html.includes("ttclid=TikTok_smoke"), "O ttclid deve ser preservado no checkout");
+  assert.ok(
+    tiktokTagged.html.includes("/pt-br?utm_source=tiktok") || tiktokTagged.html.includes("/pt-br?utm_source=tiktok&amp;"),
+    "O logo /pt-br deve manter o ttclid da campanha TikTok",
   );
 
   const thermometer = await fetchHtml(
@@ -89,6 +107,8 @@ async function verifyEnglishPage() {
   assert.ok(html.includes("includes $0.99 Cakto platform fee"), "A microcopy da taxa Cakto deve aparecer");
   assert.ok(html.includes("30-Day No-Questions-Asked Guarantee"), "A garantia de 30 dias deve aparecer");
   assert.ok(html.includes("/mindlab-boot.js"), "O Pixel e a preservação de UTM devem iniciar no HTML inicial");
+  const boot = await fetchHtml(new URL("/mindlab-boot.js", origin).href);
+  assert.ok(boot.html.includes(tiktokPixelCode), "O boot em inglês deve inicializar o TikTok Pixel NWLMindLab");
   assert.ok(
     html.includes("https://pay.cakto.com.br/mjz5czx_1562856"),
     "A página em inglês deve oferecer o checkout do Volume 1",
@@ -109,6 +129,19 @@ async function verifyEnglishPage() {
     "O link de idioma deve manter a query string",
   );
 
+  const tiktokTagged = await fetchHtml(
+    `${englishUrl}?utm_source=tiktok&utm_campaign=${tiktokCampaignId}&ttclid=TikTok_smoke`,
+  );
+  assert.ok(
+    tiktokTagged.html.includes(`utm_campaign=${tiktokCampaignId}`),
+    "O HTML inicial em inglês deve preservar IDs numéricos do TikTok nos checkouts",
+  );
+  assert.ok(tiktokTagged.html.includes("ttclid=TikTok_smoke"), "O HTML inicial em inglês deve preservar o ttclid");
+  assert.ok(
+    tiktokTagged.html.includes("/pt-br?utm_source=tiktok"),
+    "O link de idioma deve manter o ttclid",
+  );
+
   const completeHero = await fetchHtml(`${englishUrl}?utm_content=s03_complete_kit`);
   assert.ok(
     completeHero.html.includes("Get the Complete Logic Puzzle Kit"),
@@ -119,8 +152,8 @@ async function verifyEnglishPage() {
 async function verifyUpsellPages() {
   const upsell2 = await fetchHtml(new URL("/mindlab-en/upsell-2.html", origin).href);
   const upsell3 = await fetchHtml(new URL("/mindlab-en/upsell-3.html", origin).href);
-  assert.ok(upsell2.html.includes("/mindlab-boot.js"), "/mindlab-en/upsell-2.html deve carregar o Meta Pixel");
-  assert.ok(upsell3.html.includes("/mindlab-boot.js"), "/mindlab-en/upsell-3.html deve carregar o Meta Pixel");
+  assert.ok(upsell2.html.includes("/mindlab-boot.js"), "/mindlab-en/upsell-2.html deve carregar o Meta Pixel e o TikTok Pixel");
+  assert.ok(upsell3.html.includes("/mindlab-boot.js"), "/mindlab-en/upsell-3.html deve carregar o Meta Pixel e o TikTok Pixel");
   assert.ok(upsell2.html.includes("$12.00"), "O upsell do Volume 2 deve mostrar $12.00");
   assert.ok(upsell3.html.includes("$15.00"), "O upsell do Volume 3 deve mostrar $15.00");
 }
@@ -134,7 +167,7 @@ async function verifyAll() {
 for (let attempt = 1; attempt <= 6; attempt++) {
   try {
     await verifyAll();
-    console.log(`Páginas / e /pt-br, amostras, Pixel e links de compra verificados em ${origin}`);
+    console.log(`Páginas / e /pt-br, amostras, Pixels Meta/TikTok e links de compra verificados em ${origin}`);
     break;
   } catch (error) {
     if (attempt === 6) throw error;

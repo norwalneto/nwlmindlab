@@ -31,7 +31,7 @@
       toolkit: bootPrices.toolkit,
       sprint: bootPrices.sprint
     } : fallbackPrices,
-    tracking: { enabled: true, pixelId: '1159090566977884', hostname: 'nwlmindlab.nwltecnologia.site', pathname: '/' },
+    tracking: { enabled: true, pixelId: '1159090566977884', tiktokPixelCode: 'DCR7LBBC77U9NOF4NUNG', hostname: 'nwlmindlab.nwltecnologia.site', pathname: '/' },
     optinEndpoint: ''
   };
 })();

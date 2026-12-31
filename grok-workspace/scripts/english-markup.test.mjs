@@ -24,6 +24,18 @@ test("English SSR markup preserves Meta IDs, fbclid and the Portuguese language 
   assert.doesNotMatch(html, /utm_campaign=12345678900/);
 });
 
+test("English SSR markup preserves TikTok IDs, ttclid and the Portuguese language query", () => {
+  const html = withEnglishAttribution(
+    markup,
+    "?utm_source=tiktok&utm_campaign=1789123456789012345&ttclid=E.C.P.TikTokClick",
+  );
+  assert.match(
+    html,
+    /href="https:\/\/pay\.cakto\.com\.br\/mjz5czx_1562856\?utm_source=tiktok&amp;utm_campaign=1789123456789012345&amp;ttclid=E\.C\.P\.TikTokClick"/,
+  );
+  assert.match(html, /class="language-link" href="\/pt-br\?utm_source=tiktok&amp;utm_campaign=1789123456789012345&amp;ttclid=E\.C\.P\.TikTokClick"/);
+});
+
 test("English SSR markup applies Complete Kit and collection hero variants", () => {
   const complete = withEnglishAttribution(markup, "?utm_content=s03_complete_kit");
   assert.match(complete, /Get the Complete Logic Puzzle Kit: 1,000 puzzles \+ 2 bonus tools\./);

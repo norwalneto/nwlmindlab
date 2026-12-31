@@ -26,13 +26,35 @@ export function BuyLink({ children, fullWidth = false, position }: BuyLinkProps)
     try {
       event.currentTarget.href = getClientCheckoutUrl(window.location.search);
       // Cakto fires InitiateCheckout on checkout visit; keep a custom click event here.
-      const { fbq } = window as Window & { fbq?: (...args: unknown[]) => void };
-      fbq?.("trackSingleCustom", "1159090566977884", "CheckoutButtonClick", {
+      const analyticsWindow = window as Window & {
+        fbq?: (...args: unknown[]) => void;
+        NWL_BOOT?: { trackTikTokCheckout?: (details: Record<string, unknown>) => void };
+        ttq?: { track?: (event: string, payload: Record<string, unknown>) => void };
+      };
+      analyticsWindow.fbq?.("trackSingleCustom", "1159090566977884", "CheckoutButtonClick", {
         button_position: position,
         content_name: GUIDE_CONTENT_NAME,
         value: GUIDE_PRICE_VALUE,
         currency: GUIDE_CURRENCY,
       });
+      if (analyticsWindow.NWL_BOOT?.trackTikTokCheckout) {
+        analyticsWindow.NWL_BOOT.trackTikTokCheckout({
+          content_id: "mente-logica",
+          content_name: GUIDE_CONTENT_NAME,
+          value: GUIDE_PRICE_VALUE,
+          currency: GUIDE_CURRENCY,
+          description: position,
+        });
+      } else {
+        analyticsWindow.ttq?.track?.("ClickButton", {
+          content_id: "mente-logica",
+          content_name: GUIDE_CONTENT_NAME,
+          content_type: "product",
+          value: GUIDE_PRICE_VALUE,
+          currency: GUIDE_CURRENCY,
+          description: position,
+        });
+      }
     } catch {
       // Analytics must never stop a customer from opening the checkout.
     }

@@ -27,7 +27,7 @@ export function isPhoneLikeValue(value: string): boolean {
   // Formatted numbers such as "+55 81 12345-9999" are treated as phone PII.
   if (PHONE_FORMATTING.test(value) && /^\+?[\d().\s-]+$/u.test(value)) return true;
   // Bare 10–13 digit strings match national/international phones.
-  // Meta Ads campaign/adset/ad IDs are longer numeric identifiers (typically 15–18 digits).
+  // Meta Ads IDs are typically 15–18 digits; TikTok campaign/adgroup/ad IDs are typically 15–19 digits.
   return /^\d+$/u.test(value) && digits.length <= 13;
 }
 
@@ -45,6 +45,14 @@ export function sanitizeFbclid(rawValue: string | null): string | null {
   return rawValue;
 }
 
+export function sanitizeTtclid(rawValue: string | null): string | null {
+  // Click IDs skip the anti-phone filter so opaque TikTok values stay intact.
+  if (!rawValue || rawValue.length > 512 || hasUnsafeCharacters(rawValue)) return null;
+  const value = rawValue.trim();
+  if (!value || !/^[A-Za-z0-9._~-]+$/u.test(value)) return null;
+  return value;
+}
+
 export function readAttributionParams(search: string): Record<string, string> {
   const incoming = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   const attribution: Record<string, string> = {};
@@ -54,6 +62,8 @@ export function readAttributionParams(search: string): Record<string, string> {
   }
   const clickId = sanitizeFbclid(incoming.get("fbclid"));
   if (clickId) attribution.fbclid = clickId;
+  const tiktokClickId = sanitizeTtclid(incoming.get("ttclid"));
+  if (tiktokClickId) attribution.ttclid = tiktokClickId;
   return attribution;
 }
 
@@ -75,6 +85,7 @@ export function attributionSearch(attribution: Record<string, string>): string {
     if (attribution[key]) params.set(key, attribution[key]);
   }
   if (attribution.fbclid) params.set("fbclid", attribution.fbclid);
+  if (attribution.ttclid) params.set("ttclid", attribution.ttclid);
   const query = params.toString();
   return query ? `?${query}` : "";
 }
@@ -100,6 +111,11 @@ export function readStoredAttribution(): Record<string, string> {
       if (key === "fbclid") {
         const clickId = sanitizeFbclid(rawValue);
         if (clickId) stored.fbclid = clickId;
+        continue;
+      }
+      if (key === "ttclid") {
+        const clickId = sanitizeTtclid(rawValue);
+        if (clickId) stored.ttclid = clickId;
         continue;
       }
       if (!(ATTRIBUTION_KEYS as readonly string[]).includes(key)) continue;
